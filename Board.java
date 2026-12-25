@@ -111,6 +111,18 @@ public class Board {
         }
 
         //-> store the pieces that has moved and the piece on the square that is intended to move and king current positions 
+
+        // -> make the moves that was requested 
+        // look for the requested move in the list, if it is not there the board stays the same
+        for (int i = 0; i < moves.size(); i++){
+                if(end_col == moves.get(i).end_col && end_row == moves.get(i).end_row ){
+                    board[moves.get(i).end_row][moves.get(i).end_col] = boardPiece;
+                    board[start_row][start_col] = Piece.E;
+                    break;
+                } 
+                
+            }
+
         for (int j = 0; j < 8; j++){
             for (int k = 0; k < 8; k++){
                 if (isWhite == true){
@@ -126,16 +138,6 @@ public class Board {
                 }
             }
         }
-        // -> make the moves that was requested 
-        // look for the requested move in the list, if it is not there the board stays the same
-        for (int i = 0; i < moves.size(); i++){
-                if(end_col == moves.get(i).end_col && end_row == moves.get(i).end_row ){
-                    board[moves.get(i).end_row][moves.get(i).end_col] = boardPiece;
-                    board[start_row][start_col] = Piece.E;
-                    break;
-                } 
-                
-            }
         // -> call kingSafety method 
         // -> if return true then put the pieces back into its original position 
         if (kingSafety(kingRow, kingCol, isWhite) == true){
@@ -175,7 +177,7 @@ public class Board {
             
             if (newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){
                 Piece target = board[newRow][newCol];
-                if (target == Piece.E || target.isWhite() != boardPiece.isWhite()){moves.add(new Move(row, col, newRow, newCol));}
+                if (target == Piece.E || target.isWhite() != boardPiece.isWhite()){moves.add(new Move(boardPiece, row, col, newRow, newCol));}
                 
             }
             
@@ -222,7 +224,7 @@ public class Board {
             
             if (newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){
                 Piece target = board[newRow][newCol];
-                if (target == Piece.E || target.isWhite() != boardPiece.isWhite()){moves.add(new Move(row, col, newRow,newCol));}
+                if (target == Piece.E || target.isWhite() != boardPiece.isWhite()){moves.add(new Move(boardPiece, row, col, newRow,newCol));}
             }
         }
         
@@ -260,11 +262,11 @@ public class Board {
             while (newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){ //conditions to check whether if the moves is on the not out of the board
                 Piece target = board[newRow][newCol];
                 if (target == Piece.E){
-                    moves.add(new Move(row, col, newRow, newCol));
+                    moves.add(new Move(boardPiece, row, col, newRow, newCol));
                     newRow += offsets[i][0];
                     newCol += offsets[i][1];
                 } else if (target.isWhite() != boardPiece.isWhite()){
-                    moves.add(new Move(row, col, newRow, newCol));
+                    moves.add(new Move(boardPiece, row, col, newRow, newCol));
                     break;
                 } 
                 else{
@@ -310,11 +312,11 @@ public class Board {
             while (newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){
                 Piece target = board[newRow][newCol];
                 if (target == Piece.E){
-                    moves.add(new Move(row, col, newRow, newCol));
+                    moves.add(new Move(boardPiece, row, col, newRow, newCol));
                     newRow += offsets[i][0];
                     newCol += offsets[i][1];
                 } else if (target.isWhite() != boardPiece.isWhite()){
-                    moves.add(new Move(row, col, newRow, newCol));
+                    moves.add(new Move(boardPiece, row, col, newRow, newCol));
                     break; 
                 } else{ 
                     break; 
@@ -353,11 +355,11 @@ public class Board {
             while (newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){
                     Piece target = board[newRow][newCol];
                     if (target == Piece.E){
-                        moves.add(new Move(row, col, newRow, newCol));
+                        moves.add(new Move(boardPiece, row, col, newRow, newCol));
                         newRow += offsets[i][0];
                         newCol += offsets[i][1];
                     } else if (target.isWhite() != boardPiece.isWhite()){
-                        moves.add(new Move(row, col, newRow, newCol));
+                        moves.add(new Move(boardPiece, row, col, newRow, newCol));
                         break; 
                     } else{ 
                         break; 
@@ -402,7 +404,7 @@ public class Board {
         if(newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){
             target = board[newRow][newCol];
             if (target == Piece.E){
-                moves.add(new Move(row, col, newRow, newCol));
+                moves.add(new Move(boardPiece, row, col, newRow, newCol));
             } 
 
         }
@@ -412,7 +414,7 @@ public class Board {
             if (row == 1){
                 newRow = row + offsets_white[3][0];
                 if (board[newRow][col] == Piece.E && board[2][col] == Piece.E){
-                    moves.add(new Move(row, col, newRow, col));
+                    moves.add(new Move(boardPiece, row, col, newRow, col));
                 }
             }
         }
@@ -421,7 +423,7 @@ public class Board {
             if (row == 6){
                 newRow = row - offsets_white[3][0];
                 if (board[newRow][col] == Piece.E && board[5][col] == Piece.E){
-                moves.add(new Move(row, col, newRow, col));
+                moves.add(new Move(boardPiece, row, col, newRow, col));
                 }
             }
         }
@@ -441,7 +443,7 @@ public class Board {
             target = board[newRow][newCol];
             if (target != Piece.E){
                 if (target.isWhite() != boardPiece.isWhite()){
-                    moves.add(new Move(row, col, newRow, newCol));
+                    moves.add(new Move(boardPiece, row, col, newRow, newCol));
                 }
             }
         }
@@ -461,7 +463,7 @@ public class Board {
             target = board[newRow][newCol];
             if(target != Piece.E){
                 if (target.isWhite() != boardPiece.isWhite()){
-                    moves.add(new Move(row, col, newRow, newCol));
+                    moves.add(new Move(boardPiece, row, col, newRow, newCol));
                 }
             }
             

@@ -1,8 +1,10 @@
 public class Move {
     int start_row, start_col; 
     int end_row, end_col;
+    Piece piece; 
 
-    public Move(int start_row, int start_col, int end_row, int end_col ){
+    public Move(Piece piece, int start_row, int start_col, int end_row, int end_col ){
+        this.piece = piece;
         this.start_row = start_row;
         this.start_col = start_col;
         this.end_row = end_row;
