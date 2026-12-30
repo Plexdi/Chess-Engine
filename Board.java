@@ -3,6 +3,8 @@ import java.util.ArrayList;
 public class Board {
     // board[row][col], row 0 is white's back row and row 7 is black's
     Piece[][] board = new Piece[8][8];
+    ArrayList<Move> white_history = new ArrayList<>(); 
+    ArrayList<Move> black_history = new ArrayList<>(); 
 
     // void setupBoard(){
     //     for (int r = 0; r < 8; r++){
@@ -69,60 +71,64 @@ public class Board {
         int kingRow = 0; 
         int kingCol = 0; 
         Piece capturPiece = board[end_row][end_col];
+        boolean moved = false; //true only if the move was really played
         
         if(isWhite == true){
             if(piece == Piece.wP){
-                moves.addAll(moveGenPawn(start_row, start_col, isWhite));
+                moves.addAll(generatePawnMoves(start_row, start_col));
             }
             if(piece == Piece.wR){
-                moves.addAll(moveGenRook(start_row, start_col, isWhite));
+                moves.addAll(generateRookMoves(start_row, start_col));
             }
             if(piece == Piece.wK){
-                moves.addAll(moveGenKing(start_row, start_col, isWhite));
+                moves.addAll(generateKingMoves(start_row, start_col));
+                moves.addAll(generateCastlingMoves(start_row, start_col));
             }
             if(piece == Piece.wB){
-                moves.addAll(moveGenBishop(start_row, start_col, isWhite));
+                moves.addAll(generateBishopMoves(start_row, start_col));
             }
             if(piece == Piece.wQ){
-                moves.addAll(moveGenQueen(start_row, start_col, isWhite));
+                moves.addAll(generateQueenMoves(start_row, start_col));
             }
             if(piece == Piece.wN){
-                moves.addAll(moveGenKnight(start_row, start_col, isWhite));
+                moves.addAll(generateKnightMoves(start_row, start_col));
             }
         } else{
             if(piece == Piece.bP){
-                moves.addAll(moveGenPawn(start_row, start_col, isWhite));
+                moves.addAll(generatePawnMoves(start_row, start_col));
             }
             if(piece == Piece.bR){
-                moves.addAll(moveGenRook(start_row, start_col, isWhite));
+                moves.addAll(generateRookMoves(start_row, start_col));
             }
             if(piece == Piece.bK){
-                moves.addAll(moveGenKing(start_row, start_col, isWhite));
+                moves.addAll(generateKingMoves(start_row, start_col));
+                moves.addAll(generateCastlingMoves(start_row, start_col));
             }
             if(piece == Piece.bB){
-                moves.addAll(moveGenBishop(start_row, start_col, isWhite));
+                moves.addAll(generateBishopMoves(start_row, start_col));
             }
             if(piece == Piece.bQ){
-                moves.addAll(moveGenQueen(start_row, start_col, isWhite));
+                moves.addAll(generateQueenMoves(start_row, start_col));
             }
             if(piece == Piece.bN){
-                moves.addAll(moveGenKnight(start_row, start_col, isWhite));
+                moves.addAll(generateKnightMoves(start_row, start_col));
             }
         }
 
         //-> store the pieces that has moved and the piece on the square that is intended to move and king current positions 
-
         // -> make the moves that was requested 
         // look for the requested move in the list, if it is not there the board stays the same
         for (int i = 0; i < moves.size(); i++){
                 if(end_col == moves.get(i).end_col && end_row == moves.get(i).end_row ){
                     board[moves.get(i).end_row][moves.get(i).end_col] = boardPiece;
                     board[start_row][start_col] = Piece.E;
+                    moved = true;
                     break;
                 } 
                 
             }
 
+        //scans the entire board after a move has been made to find where the king is. 
         for (int j = 0; j < 8; j++){
             for (int k = 0; k < 8; k++){
                 if (isWhite == true){
@@ -138,17 +144,35 @@ public class Board {
                 }
             }
         }
-        // -> call kingSafety method 
+        // -> call isKingInCheck method 
         // -> if return true then put the pieces back into its original position 
-        if (kingSafety(kingRow, kingCol, isWhite) == true){
+        if (isKingInCheck(kingRow, kingCol) == true){
             board[start_row][start_col] = boardPiece;
             board[end_row][end_col] = capturPiece;
+            moved = false;
         }
             // -> if return false then do nothing as the board was already updated, and display it  
+        
+        //castling: the king moved two squares, so the rook jumps to the other side of it
+        if (moved && (boardPiece == Piece.wK || boardPiece == Piece.bK)){
+            if (end_col - start_col == 2){ //king side
+                board[start_row][5] = board[start_row][7];
+                board[start_row][7] = Piece.E;
+            } if (end_col - start_col == -2){ //queen side
+                board[start_row][3] = board[start_row][0];
+                board[start_row][0] = Piece.E;
+            }
+        }
+
+        if (moved && isWhite == true){
+            white_history.add(new Move(boardPiece, start_row, start_col, end_row, end_col));
+        } else if (moved){
+            black_history.add(new Move(boardPiece, start_row, start_col, end_row, end_col));
+        }
+
     }
     
-    
-    ArrayList<Move> moveGenKnight(int row, int col, boolean isWhite){ //method that generate knights moves
+    ArrayList<Move> generateKnightMoves(int row, int col){ //method that generate knights moves
         Piece boardPiece = board[row][col]; //the starting position
         ArrayList<Move> moves = new ArrayList<>();
         
@@ -163,7 +187,7 @@ public class Board {
 
         // pick the offsets for the side that is moving (black is white's flipped)
         int[][] offsets;
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             offsets = offsets_white;
         } else {
             offsets = offsets_black;
@@ -186,7 +210,7 @@ public class Board {
         return moves;
     }
     
-    ArrayList<Move> moveGenKing(int row, int col, boolean isWhite){ //not completed still need to do castling and condition for when king faces off with another king 
+    ArrayList<Move> generateKingMoves(int row, int col){ //not completed still need to do condition for when king faces off with another king 
         Piece boardPiece = board[row][col]; 
         ArrayList<Move> moves = new ArrayList<>();
         
@@ -201,6 +225,7 @@ public class Board {
             {1,-1}
         };
         int[][] offsets_black = {
+
             {-1,0},
             {-1,-1},
             {0,-1},
@@ -208,19 +233,19 @@ public class Board {
             {1,0},
             {1,1},
             {0,1},
-            {-1,1}
+            {-1,1},
         };
-
+        
         int[][] offsets;
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             offsets = offsets_white;
         } else {
             offsets = offsets_black;
         }
-        
-        for(int i = 0; i < 8; i++){ //looping through the offset
-            int newRow = row + offsets[i][0];
-            int newCol = col + offsets[i][1];
+
+        for(int j = 0; j < 8; j++){ //looping through the offset
+            int newRow = row + offsets[j][0];
+            int newCol = col + offsets[j][1];
             
             if (newRow >= 0 && newRow <= 7 && newCol >= 0 && newCol <= 7){
                 Piece target = board[newRow][newCol];
@@ -230,7 +255,146 @@ public class Board {
         
         return moves; 
     }
-    ArrayList<Move> moveGenBishop(int row, int col, boolean isWhite){ //generate bishop
+
+    // checks if the king is allowed to castle, only called from move()
+    // (calling this from generateKingMoves makes isKingInCheck loop forever)
+    ArrayList<Move> generateCastlingMoves(int row, int col){
+        Piece boardPiece = board[row][col]; 
+        ArrayList<Move> moves = new ArrayList<>();
+        ArrayList<Move> temp = new ArrayList<>(); 
+        boolean queen_side_castling = true; 
+        boolean king_side_castling = true; 
+
+        int[][] special_offset = { 
+            {0, -2}, //queen side castle 
+            {0, 2}, //short castle
+        };
+
+        //check for castling rights 
+        //1. checks whether the king has moved or not (if king has move disable castling rights for both queen and king side)
+        if (boardPiece.isWhite()){
+            for(int i = 0; i < white_history.size(); i++){
+                if (white_history.get(i).piece == Piece.wK){
+                    queen_side_castling = false; 
+                    king_side_castling = false; 
+                }
+            }
+        } if (boardPiece.isBlack()){
+            for(int i = 0; i < black_history.size(); i++){
+                if (black_history.get(i).piece == Piece.bK){
+                    queen_side_castling = false; 
+                    king_side_castling = false; 
+                }
+            }
+        }
+        //2. checks whether the rook has moved or not (check both rooks)
+        if (boardPiece.isWhite()){
+            for(int i = 0; i < white_history.size(); i++){
+                if (white_history.get(i).piece == Piece.wR){
+                    int rook_row = white_history.get(i).start_row;
+                    int rook_col = white_history.get(i).start_col; 
+
+                    if (rook_row == 0 && rook_col == 0){
+                        queen_side_castling = false;
+                    }if (rook_row == 0 && rook_col == 7){
+                        king_side_castling = false;
+                    } 
+                }
+            }
+        } if (boardPiece.isBlack()){
+            for(int i = 0; i < black_history.size(); i++){
+                if (black_history.get(i).piece == Piece.bR){
+                    int rook_row = black_history.get(i).start_row;
+                    int rook_col = black_history.get(i).start_col; 
+
+                    if (rook_row == 7 && rook_col == 0){
+                        queen_side_castling = false;
+                    }if (rook_row == 7 && rook_col == 7){
+                        king_side_castling = false;
+                    }
+                }
+            }
+        }
+        //3. check whether there are pieces in between the caslting squares 
+        if (boardPiece.isWhite()){
+            if (board[0][1] != Piece.E || board[0][2] != Piece.E || board[0][3] != Piece.E){
+                queen_side_castling = false; 
+            } if (board[0][5] != Piece.E || board[0][6] != Piece.E){
+                king_side_castling = false; 
+            }
+        } if (boardPiece.isBlack()){
+            if (board[7][1] != Piece.E || board[7][2] != Piece.E || board[7][3] != Piece.E){
+                queen_side_castling = false; 
+            } if (board[7][5] != Piece.E || board[7][6] != Piece.E){
+                king_side_castling = false; 
+            }
+        }
+        //4. checks whether you are castling into an attack 
+        if (isKingInCheck(row, col) == false){
+                temp.addAll(checkAllLegalMoves(boardPiece.isWhite() ? false : true));
+                for (int x = 0; x < temp.size(); x++){
+                    //a pawn moving straight forward does not attack that square
+                    if ((temp.get(x).piece == Piece.wP || temp.get(x).piece == Piece.bP) && temp.get(x).start_col == temp.get(x).end_col){
+                        continue;
+                    }
+                    if (boardPiece.isBlack()){
+                        if (temp.get(x).end_row == 7 && temp.get(x).end_col == 2 ||
+                            temp.get(x).end_row == 7 && temp.get(x).end_col == 3){
+                            queen_side_castling = false;
+                         } if (temp.get(x).end_row == 7 && temp.get(x).end_col == 5 || 
+                                temp.get(x).end_row == 7 && temp.get(x).end_col == 6 ){
+                            king_side_castling = false;
+                         }
+                    } if (boardPiece.isWhite()){
+                        if (temp.get(x).end_row == 0 && temp.get(x).end_col == 2 ||
+                            temp.get(x).end_row == 0 && temp.get(x).end_col == 3){
+                            queen_side_castling = false;
+                         } if (temp.get(x).end_row == 0 && temp.get(x).end_col == 5 || 
+                            temp.get(x).end_row == 0 && temp.get(x).end_col == 6 ){
+                            king_side_castling = false;
+                         }
+                    }
+            }
+        } else {
+            king_side_castling = false; 
+            queen_side_castling = false;
+        }
+
+        //pawns only generate diagonal moves when there is something to capture, so check the enemy pawns next to the back row here
+        int pawn_row = boardPiece.isWhite() ? 1 : 6;
+        Piece enemy_pawn = boardPiece.isWhite() ? Piece.bP : Piece.wP;
+        for (int c = 1; c <= 7; c++){
+            if (board[pawn_row][c] == enemy_pawn){
+                if (c <= 4){
+                    queen_side_castling = false;
+                } if (c >= 4){
+                    king_side_castling = false;
+                }
+            }
+        }
+
+        //5. checks that the king and rooks are still on their starting squares (a rook could have been captured)
+        int home_row = boardPiece.isWhite() ? 0 : 7;
+        Piece rook = boardPiece.isWhite() ? Piece.wR : Piece.bR;
+        if (row != home_row || col != 4){
+            queen_side_castling = false;
+            king_side_castling = false;
+        } if (board[home_row][0] != rook){
+            queen_side_castling = false;
+        } if (board[home_row][7] != rook){
+            king_side_castling = false;
+        }
+
+        if (queen_side_castling){
+            moves.add(new Move(boardPiece, row, col, row + special_offset[0][0], col + special_offset[0][1]));
+        } if (king_side_castling){
+            moves.add(new Move(boardPiece, row, col, row + special_offset[1][0], col + special_offset[1][1]));
+        }
+
+        return moves; 
+    }
+
+    ArrayList<Move> generateBishopMoves(int row, int col){ //generate bishop
         Piece boardPiece = board[row][col];
         ArrayList<Move> moves = new ArrayList<>();
 
@@ -248,7 +412,7 @@ public class Board {
         };
 
         int[][] offsets;
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             offsets = offsets_white;
         } else {
             offsets = offsets_black;
@@ -281,7 +445,7 @@ public class Board {
     }
 
     // generate rook, slides the same way as the bishop but in straight lines
-    ArrayList<Move> moveGenRook(int row, int col, boolean isWhite){
+    ArrayList<Move> generateRookMoves(int row, int col){
         Piece boardPiece = board[row][col]; 
         ArrayList<Move> moves = new ArrayList<>();
 
@@ -299,7 +463,7 @@ public class Board {
         };
 
         int[][] offsets;
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             offsets = offsets_white;
         } else {
             offsets = offsets_black;
@@ -329,7 +493,7 @@ public class Board {
     }
 
     // generate queen, rook and bishop directions combined
-    ArrayList<Move> moveGenQueen(int row, int col, boolean isWhite){
+    ArrayList<Move> generateQueenMoves(int row, int col){
         Piece boardPiece = board[row][col];
         ArrayList<Move> moves = new ArrayList<>();
         int[][] offsets_white = {
@@ -342,7 +506,7 @@ public class Board {
         };
 
         int[][] offsets;
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             offsets = offsets_white;
         } else {
             offsets = offsets_black;
@@ -371,7 +535,7 @@ public class Board {
     }
 
     // generate pawn, white moves up the rows and black moves down (no en passant or promotion yet)
-    ArrayList<Move> moveGenPawn(int row, int col, boolean isWhite){
+    ArrayList<Move> generatePawnMoves(int row, int col){
         int newRow; 
         int newCol;
         Piece boardPiece = board[row][col]; 
@@ -389,7 +553,7 @@ public class Board {
             {-2,0}
         };
 
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             newRow = row + offsets_white[0][0];
             newCol = col + offsets_white[0][1];
 
@@ -429,7 +593,7 @@ public class Board {
         }
 
         //checks for diagonal 
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             newRow = row + offsets_white[1][0];
             newCol = col + offsets_white[1][1];
 
@@ -449,7 +613,7 @@ public class Board {
         }
 
         //checks for diagonal 
-        if (isWhite == true){
+        if (boardPiece.isWhite()){
             newRow = row + offsets_white[2][0];
             newCol = col + offsets_white[2][1];
 
@@ -486,22 +650,22 @@ public class Board {
                     if (piece.isWhite() ){ //confirm the piece colour
                         // System.out.println(piece);
                         if (piece == Piece.wR){
-                            moves.addAll(moveGenRook(i, j, isWhite));
+                            moves.addAll(generateRookMoves(i, j));
                         }
                         if (piece == Piece.wN){
-                            moves.addAll(moveGenKnight(i, j, isWhite));
+                            moves.addAll(generateKnightMoves(i, j));
                        }
                         if (piece == Piece.wB){
-                            moves.addAll(moveGenBishop(i, j, isWhite));
+                            moves.addAll(generateBishopMoves(i, j));
                         }
                         if (piece == Piece.wQ){
-                            moves.addAll(moveGenQueen(i, j, isWhite));
+                            moves.addAll(generateQueenMoves(i, j));
                         }
                         if (piece == Piece.wK){
-                            moves.addAll(moveGenKing(i, j, isWhite));
+                            moves.addAll(generateKingMoves(i, j));
                         }
                         if (piece == Piece.wP){
-                            moves.addAll(moveGenPawn(i, j, isWhite));
+                            moves.addAll(generatePawnMoves(i, j));
                         }
                     }
                 }
@@ -515,22 +679,22 @@ public class Board {
                     if (piece.isBlack() ){ //confirm the piece colour
                         // System.out.println(piece);
                         if (piece == Piece.bR){
-                            moves.addAll(moveGenRook(i, j, isWhite));
+                            moves.addAll(generateRookMoves(i, j));
                         }
                         if (piece == Piece.bN){
-                            moves.addAll(moveGenKnight(i, j, isWhite));
+                            moves.addAll(generateKnightMoves(i, j));
                        }
                         if (piece == Piece.bB){
-                            moves.addAll(moveGenBishop(i, j, isWhite));
+                            moves.addAll(generateBishopMoves(i, j));
                         }
                         if (piece == Piece.bQ){
-                            moves.addAll(moveGenQueen(i, j, isWhite));
+                            moves.addAll(generateQueenMoves(i, j));
                         }
                         if (piece == Piece.bK){
-                            moves.addAll(moveGenKing(i, j, isWhite));
+                            moves.addAll(generateKingMoves(i, j));
                         }
                         if (piece == Piece.bP){
-                            moves.addAll(moveGenPawn(i, j, isWhite));
+                            moves.addAll(generatePawnMoves(i, j));
                         }
                     }
                 }
@@ -540,12 +704,12 @@ public class Board {
         return moves;
     }
 
-    boolean kingSafety(int row, int col, boolean isWhite){ //
+    boolean isKingInCheck(int row, int col){ //
         boolean check = false;
         ArrayList<Move> moves = new ArrayList<>();
 
 
-        if (isWhite == true){
+        if (board[row][col].isWhite()){
             moves.addAll(checkAllLegalMoves(false));
         } else {
             moves.addAll(checkAllLegalMoves(true));
