@@ -1,5 +1,11 @@
 import java.util.ArrayList;
 
+/*
+ * Works out which moves the pieces on a Board can make.
+ * There is one generate...Moves() method for each piece, plus one for castling.
+ * Also has isKingInCheck() and checkAllLegalMoves(), which lists every move for one side.
+ * checkAllLegalMoves() does not include castling or check if a move leaves the king in check, Board.move() handles that.
+ */
 public class MoveGenerator {
     Board board; 
     
@@ -370,6 +376,7 @@ public class MoveGenerator {
         int newCol;
         Piece boardPiece = this.board.board[row][col]; 
         ArrayList<Move> moves = new ArrayList<>(); 
+        boolean enPassant = false; 
         int[][] offsets_white = { 
             {1,0},
             {1,1},
@@ -462,6 +469,25 @@ public class MoveGenerator {
             }
             
         }
+
+        //en passant 
+        if (boardPiece.isWhite()){
+            if(Piece.bP == board.black_history.get(board.black_history.size() - 1).piece){
+                int start_row = board.black_history.get(board.black_history.size() - 1).start_row; 
+                int end_row = board.black_history.get(board.black_history.size() - 1).end_row;
+                int end_col = board.black_history.get(board.black_history.size() - 1).end_col;
+
+                if (end_row - start_row == 2){
+                    if (board.board[end_row][end_col+1] == boardPiece || board.board[end_row][end_col-1] == boardPiece){
+
+                        
+                    }
+                }
+
+                
+            }
+        }
+
         return moves;
 
     }
