@@ -1,3 +1,8 @@
+/*
+ * Every kind of piece that can be on a square.
+ * First letter is the colour (w = white, b = black), second is the piece
+ * (P = pawn, R = rook, N = knight, B = bishop, Q = queen, K = king). E is an empty square.
+ */
 public enum Piece {
     wP, wR, wN, wB, wQ, wK,
     bP, bR, bN, bB, bQ, bK,

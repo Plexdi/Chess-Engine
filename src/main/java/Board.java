@@ -1,5 +1,11 @@
 import java.util.ArrayList;
 
+/*
+ * The chess board and the current state of the game.
+ * Sets up the starting position, prints the board and plays moves.
+ * move() only plays a move if the piece can make it, and undoes it if it leaves your own king in check.
+ * Also keeps the history of moves played by each side (used for castling).
+ */
 public class Board {
     // board[row][col], row 0 is white's back row and row 7 is black's
     Piece[][] board = new Piece[8][8];
@@ -76,6 +82,8 @@ public class Board {
         int kingCol = 0; 
         Piece capturPiece = board[end_row][end_col];
         boolean moved = false; //true only if the move was really played
+        boolean promotion = false; 
+        
         
         if(isWhite == true){
             if(piece == Piece.wP){
@@ -125,11 +133,13 @@ public class Board {
         for (int i = 0; i < moves.size(); i++){
                 if(end_col == moves.get(i).end_col && end_row == moves.get(i).end_row ){
                     board[moves.get(i).end_row][moves.get(i).end_col] = boardPiece;
+                    if (boardPiece == Piece.wP || boardPiece == Piece.bP){
+                        promotion = checkForPromotion(end_row, end_col);
+                    }
                     board[start_row][start_col] = Piece.E;
                     moved = true;
                     break;
                 } 
-                
             }
 
         //scans the entire board after a move has been made to find where the king is. 
@@ -169,12 +179,31 @@ public class Board {
         }
 
         if (moved && isWhite == true){
+            if (promotion == true){
+                promotion(end_row, end_col, Piece.wQ);
+            }
             white_history.add(new Move(boardPiece, start_row, start_col, end_row, end_col));
         } else if (moved){
+            if (promotion == true){
+                promotion(end_row, end_col, Piece.bQ);
+            }
             black_history.add(new Move(boardPiece, start_row, start_col, end_row, end_col));
         }
 
     }
 
+    boolean checkForPromotion(int row, int col){
+        Boolean promotion = false;
+        Piece boardPiece = board[row][col];
+        if (boardPiece.isWhite() && row == 7){
+            promotion = true; 
+        } if (boardPiece.isBlack() && row == 0)
+            promotion = true;
+        return promotion; 
+    }
+
+    void promotion(int row, int col, Piece promotionPiece){
+        board[row][col] = promotionPiece;
+    }
 
 }
